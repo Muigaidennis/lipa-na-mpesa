@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lipa na M-Pesa</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#f3f6f4;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
+  .card{background:#fff;padding:24px;border-radius:14px;width:min(92vw,360px);box-shadow:0 4px 20px rgba(0,0,0,.08)}
+  h1{font-size:20px;margin:0 0 16px;color:#1b7f3b}
+  label{display:block;font-size:13px;margin:12px 0 4px;color:#444}
+  input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+  button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:8px;background:#1b7f3b;color:#fff;font-size:16px;font-weight:600}
+  button:disabled{opacity:.6}
+  #msg{margin-top:14px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Pay with M-Pesa</h1>
+  <label>Phone number</label>
+  <input id="phone" type="tel" placeholder="0712345678">
+  <label>Amount (KES)</label>
+  <input id="amount" type="number" min="1" placeholder="100">
+  <button id="pay">Pay now</button>
+  <div id="msg"></div>
+</div>
+<script>
+const btn = document.getElementById("pay"), msg = document.getElementById("msg");
+btn.onclick = async () => {
+  msg.style.color = "#333"; msg.textContent = "Sending request...";
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/stkpush", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: phone.value, amount: amount.value })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Failed");
+    msg.style.color = "#1b7f3b"; msg.textContent = d.message;
+  } catch (e) {
+    msg.style.color = "#c00"; msg.textContent = e.message;
+  }
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>
